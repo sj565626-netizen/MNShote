@@ -1,0 +1,28 @@
+name: Build MN SHOT APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Unzip project
+        run: unzip -q MN_SHOT_v7_4_fixed.zip -d proj
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v3
+      - name: Build debug APK
+        working-directory: proj/MN_Shot_Studio
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MN-SHOT-debug-apk
+          path: proj/MN_Shot_Studio/app/build/outputs/apk/debug/*.apk
